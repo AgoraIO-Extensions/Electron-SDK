@@ -1,6 +1,7 @@
 import createAgoraRtcEngine from '../AgoraSdk';
 import { AgoraElectronBridge } from '../Private/internal/IrisApiEngine';
 import { RtcEngineExInternal } from '../Private/internal/RtcEngineExInternal';
+import { NativeParameterType } from '../Types';
 
 // NMS-32110: RtcEngineExInternal.getParameters -> iris RtcEngine_getParameters.
 describe('getParameters', () => {
@@ -44,6 +45,46 @@ describe('getParameters', () => {
       type: 'array',
       args: 'a1',
     });
+  });
+
+  test.each<[NativeParameterType, unknown]>([
+    ['bool', false],
+    ['int', -7],
+    ['uint', 4000000000],
+    ['number', 1.5],
+    ['string', 'hello'],
+    ['object', { mode: 2, enabled: false }],
+    ['array', [1, 'two', false]],
+  ])('writes with setParameters and reads back %s', (type, value) => {
+    const key = `qa.get_parameters.${type}`;
+    const parameters = JSON.stringify({ [key]: value });
+    let storedParameters: Record<string, unknown>;
+
+    // The bridge mock keeps the value from the actual setParameters payload.
+    callApi
+      .mockImplementationOnce((name: string, json: string) => {
+        expect(name).toBe('RtcEngine_setParameters_3a2037f');
+        const request = JSON.parse(json);
+        expect(request).toEqual({ parameters });
+        storedParameters = JSON.parse(request.parameters);
+        return { callApiReturnCode: 0, callApiResult: '{"result":0}' };
+      })
+      .mockImplementationOnce((name: string, json: string) => {
+        expect(name).toBe('RtcEngine_getParameters');
+        const request = JSON.parse(json);
+        expect(request).toEqual({ key, type });
+        return {
+          callApiReturnCode: 0,
+          callApiResult: JSON.stringify({
+            result: 0,
+            value: storedParameters[request.key],
+          }),
+        };
+      });
+
+    expect(engine.setParameters(parameters)).toBe(0);
+    expect(engine.getParameters(key, type)).toEqual({ result: 0, value });
+    expect(callApi).toHaveBeenCalledTimes(2);
   });
 
   test.each([
