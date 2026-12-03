@@ -2,6 +2,19 @@ import { VideoMirrorModeType } from '../Private/AgoraBase';
 import { RenderModeType, VideoFrame } from '../Private/AgoraMediaBase';
 import { CodecConfigInfo, RendererContext, RendererType } from '../Types';
 
+/**
+ * 0xRRGGBBAA -> CSS rgba().
+ * @ignore
+ */
+export function toCssRgba(color: number): string {
+  const value = color >>> 0;
+  const r = (value >>> 24) & 0xff;
+  const g = (value >>> 16) & 0xff;
+  const b = (value >>> 8) & 0xff;
+  const a = (value & 0xff) / 255;
+  return `rgba(${r}, ${g}, ${b}, ${Number(a.toFixed(3))})`;
+}
+
 export abstract class IRenderer {
   parentElement?: HTMLElement;
   container?: HTMLElement;
@@ -81,7 +94,27 @@ export abstract class IRenderer {
     if (this.context.enableAlphaMask !== context.enableAlphaMask) {
       this.context.enableAlphaMask = context.enableAlphaMask;
     }
+
+    if (
+      context.backgroundColor !== undefined &&
+      this.context.backgroundColor !== context.backgroundColor
+    ) {
+      this.context.backgroundColor = context.backgroundColor;
+      this.updateBackgroundColor();
+    }
     this.context = { ...this.context, ...context };
+  }
+
+  /**
+   * VideoCanvas.backgroundColor is RGBA (0xRRGGBBAA, alpha in the low byte), the
+   * same layout the native renderers use. It fills the view area not covered by
+   * the video (Fit mode letterbox, before the first frame).
+   */
+  protected updateBackgroundColor(): void {
+    if (!this.container) return;
+    const color = this.context.backgroundColor;
+    if (color === undefined) return;
+    this.container.style.backgroundColor = toCssRgba(color);
   }
 
   protected updateRenderMode(): void {
