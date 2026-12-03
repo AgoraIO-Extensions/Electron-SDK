@@ -2,6 +2,7 @@ import {
   ChannelProfileType,
   ClientRoleType,
   ErrorCodeType,
+  IRtcEngine,
   IRtcEngineEventHandler,
   LocalAudioStats,
   LocalVideoStats,
@@ -17,7 +18,13 @@ import {
   VideoSourceType,
   createAgoraRtcEngine,
 } from 'agora-electron-sdk';
-import React, { ReactElement } from 'react';
+import React, {
+  ReactElement,
+  ReactNode,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 
 import {
   BaseComponent,
@@ -25,7 +32,10 @@ import {
 } from '../../../components/BaseComponent';
 import {
   AgoraButton,
+  AgoraDivider,
   AgoraDropdown,
+  AgoraSwitch,
+  AgoraText,
   AgoraView,
   RtcSurfaceView,
 } from '../../../components/ui';
@@ -33,7 +43,58 @@ import Config from '../../../config/agora.config';
 import { arrayToItems } from '../../../utils';
 import { askMediaAccess } from '../../../utils/permissions';
 
+const videoElementKey = 'electron.video.render.enable_video_element';
+
+interface RendererTestEngine extends IRtcEngine {
+  getParameters?(
+    key: string,
+    type: 'bool'
+  ): { result: number; value?: boolean };
+}
+
+function VideoView({
+  canvas,
+  children,
+}: {
+  canvas: VideoCanvas;
+  children: ReactNode;
+}) {
+  const surface = useRef<HTMLDivElement>(null);
+  const [renderer, setRenderer] = useState<string>();
+
+  useEffect(() => {
+    const view = surface.current;
+    if (!view) return;
+
+    const updateRenderer = () => {
+      const element = view.querySelector('video, canvas');
+      setRenderer(element ? `<${element.localName}>` : undefined);
+    };
+    const observer = new MutationObserver(updateRenderer);
+    observer.observe(view, { childList: true, subtree: true });
+    updateRenderer();
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <>
+      <div className="video-view-container">
+        <div ref={surface}>
+          <RtcSurfaceView canvas={canvas} />
+        </div>
+        {children}
+      </div>
+      <AgoraText>Renderer {renderer ?? 'pending'}</AgoraText>
+    </>
+  );
+}
+
 interface State extends BaseVideoComponentState {
+  initializeResult?: number;
+  rendererTestMode: boolean;
+  videoElementEnabled: boolean;
+  writeResult?: number;
+  readOutput?: string;
   selectedUser?: number;
   lastmileDelay?: number;
   videoSentBitrate?: number;
@@ -74,6 +135,9 @@ export default class JoinChannelVideo
       cpuTotalUsage: 0,
       txPacketLossRate: 0,
       startPreview: false,
+      initializeResult: undefined,
+      rendererTestMode: false,
+      videoElementEnabled: false,
     };
   }
 
@@ -84,34 +148,44 @@ export default class JoinChannelVideo
     const { appId } = this.state;
     if (!appId) {
       this.error(`appId is invalid`);
+      return;
     }
 
-    this.engine = createAgoraRtcEngine();
-    this.engine.initialize({
+    const engine = createAgoraRtcEngine();
+    this.engine = engine;
+    const result = engine.initialize({
       appId,
       logConfig: { filePath: Config.logFilePath },
       // Should use ChannelProfileLiveBroadcasting on most of cases
       channelProfile: ChannelProfileType.ChannelProfileLiveBroadcasting,
     });
-    this.engine.registerEventHandler(this);
+    if (result !== 0) {
+      this.error('initialize failed', result);
+      this.setState({ initializeResult: result });
+      return;
+    }
+    engine.registerEventHandler(this);
 
     // Need granted the microphone and camera permission
     await askMediaAccess(['microphone', 'camera']);
+    if (this.engine !== engine) return;
 
     // Need to enable video on this case
     // If you only call `enableAudio`, only relay the audio stream to the target channel
-    this.engine.enableVideo();
+    engine.enableVideo();
 
-    // Start preview before joinChannel
-    this.engine.startPreview();
-    this.setState({ startPreview: true });
+    this.setState({ initializeResult: result });
+    if (!this.state.rendererTestMode) {
+      this.startVideoViews();
+    }
   }
 
   /**
    * Step 2: joinChannel
    */
   protected joinChannel() {
-    const { channelId, token, uid } = this.state;
+    const { channelId, token, uid, initializeResult } = this.state;
+    if (initializeResult !== 0) return;
     if (!channelId) {
       this.error('channelId is invalid');
       return;
@@ -143,10 +217,56 @@ export default class JoinChannelVideo
   /**
    * Step 4: releaseRtcEngine
    */
-  protected releaseRtcEngine() {
+  protected releaseRtcEngine(sync?: boolean) {
     this.engine?.unregisterEventHandler(this);
-    this.engine?.release();
+    this.engine?.release(sync);
+    this.engine = undefined;
   }
+
+  private resetForRendererTest = () => {
+    // Remove the mounted surfaces before releasing the engine and its renderer cache.
+    this.setState(
+      {
+        ...this.createState(),
+        channelId: this.state.channelId,
+        rendererTestMode: true,
+        videoElementEnabled: this.state.videoElementEnabled,
+        writeResult: undefined,
+        readOutput: undefined,
+        selectedUser: undefined,
+      },
+      () => {
+        this.releaseRtcEngine(true);
+        void this.initRtcEngine();
+      }
+    );
+  };
+
+  private startVideoViews = () => {
+    const result = this.engine?.startPreview();
+    if (result === 0) {
+      this.setState({ startPreview: true });
+    } else {
+      this.error('startPreview failed', result);
+    }
+  };
+
+  private writeVideoParameter = () => {
+    const writeResult = this.engine?.setParameters(
+      JSON.stringify({ [videoElementKey]: this.state.videoElementEnabled })
+    );
+    this.setState({ writeResult, readOutput: undefined });
+  };
+
+  private readVideoParameter = () => {
+    const engine = this.engine as RendererTestEngine | undefined;
+    const response = engine?.getParameters?.(videoElementKey, 'bool');
+    this.setState({
+      readOutput: response
+        ? JSON.stringify(response)
+        : 'This SDK build is missing getParameters.',
+    });
+  };
 
   onError(err: ErrorCodeType, msg: string) {
     super.onError(err, msg);
@@ -157,7 +277,18 @@ export default class JoinChannelVideo
   }
 
   onLeaveChannel(connection: RtcConnection, stats: RtcStats) {
-    super.onLeaveChannel(connection, stats);
+    const { initializeResult, rendererTestMode } = this.state;
+    this.info('onLeaveChannel', 'connection', connection, 'stats', stats);
+    if (rendererTestMode) {
+      this.setState({
+        joinChannelSuccess: false,
+        remoteUsers: [],
+        remoteUserStatsList: new Map(),
+        selectedUser: undefined,
+      });
+    } else {
+      this.setState({ ...this.createState(), initializeResult });
+    }
   }
 
   onUserJoined(connection: RtcConnection, remoteUid: number, elapsed: number) {
@@ -264,6 +395,9 @@ export default class JoinChannelVideo
   }
 
   protected renderUsers(): ReactElement | undefined {
+    if (this.state.rendererTestMode && !this.state.startPreview) {
+      return undefined;
+    }
     return super.renderUsers();
   }
 
@@ -282,8 +416,7 @@ export default class JoinChannelVideo
       txPacketLossRate,
     } = this.state;
     return (
-      <div className="video-view-container">
-        <RtcSurfaceView canvas={user} />
+      <VideoView canvas={user}>
         {joinChannelSuccess && user.sourceType === 0 && (
           <div className="status-bar">
             <p>
@@ -343,14 +476,75 @@ export default class JoinChannelVideo
             </p>
           </div>
         )}
-      </div>
+      </VideoView>
     );
   }
 
   protected renderConfiguration(): ReactElement | undefined {
-    const { joinChannelSuccess, remoteUsers, selectedUser } = this.state;
+    const {
+      initializeResult,
+      rendererTestMode,
+      startPreview,
+      videoElementEnabled,
+      writeResult,
+      readOutput,
+      joinChannelSuccess,
+      remoteUsers,
+      selectedUser,
+    } = this.state;
+    const engineReady = initializeResult === 0;
     return (
       <>
+        <AgoraDivider>Video renderer test (internal only)</AgoraDivider>
+        <AgoraText>
+          After changing the parameter, release and reinitialize before creating
+          video views. Reset for renderer test starts an engine without views.
+        </AgoraText>
+        <AgoraButton
+          title="Reset for renderer test"
+          disabled={initializeResult === undefined}
+          onPress={this.resetForRendererTest}
+        />
+        {rendererTestMode && (
+          <AgoraText aria-live="polite">
+            {engineReady
+              ? 'Engine initialized'
+              : initializeResult === undefined
+              ? 'Initializing engine'
+              : `initialize returned ${initializeResult}`}
+            {joinChannelSuccess && ' · Channel joined'}
+          </AgoraText>
+        )}
+        <AgoraSwitch
+          title="Enable <video>"
+          value={videoElementEnabled}
+          onValueChange={(videoElementEnabled) =>
+            this.setState({ videoElementEnabled })
+          }
+        />
+        <AgoraButton
+          title="Set video parameter"
+          disabled={!engineReady}
+          onPress={this.writeVideoParameter}
+        />
+        {writeResult !== undefined && (
+          <AgoraText aria-live="polite">
+            setParameters returned {writeResult}
+          </AgoraText>
+        )}
+        <AgoraButton
+          title="Read video parameter"
+          disabled={!engineReady}
+          onPress={this.readVideoParameter}
+        />
+        {readOutput && <AgoraText aria-live="polite">{readOutput}</AgoraText>}
+        {rendererTestMode && (
+          <AgoraButton
+            title="Start preview and show views"
+            disabled={!engineReady || startPreview}
+            onPress={this.startVideoViews}
+          />
+        )}
         {joinChannelSuccess ? (
           <>
             <AgoraDropdown

@@ -8,7 +8,6 @@ import DeviceManager from './DeviceManager/DeviceManager';
 import DirectCdnStreaming from './DirectCdnStreaming/DirectCdnStreaming';
 import Encryption from './Encryption/Encryption';
 import Extension from './Extension/Extension';
-import GetParameters from './GetParameters/GetParameters';
 import JoinMultipleChannel from './JoinMultipleChannel/JoinMultipleChannel';
 import LocalSpatialAudioEngine from './LocalSpatialAudioEngine/LocalSpatialAudioEngine';
 import LocalVideoTranscoder from './LocalVideoTranscoder/LocalVideoTranscoder';
@@ -76,10 +75,6 @@ const Advanced = {
     {
       name: 'Extension',
       component: Extension,
-    },
-    {
-      name: 'GetParameters',
-      component: GetParameters,
     },
     {
       name: 'JoinMultipleChannel',
