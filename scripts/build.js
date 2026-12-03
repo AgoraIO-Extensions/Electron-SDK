@@ -1,3 +1,5 @@
+const { existsSync } = require('fs');
+const { join } = require('path');
 const { exec, error } = require('shelljs');
 
 const getConfig = require('./getConfig');
@@ -26,7 +28,12 @@ const build = async (cb) => {
     default:
       break;
   }
+  const examplePackage = join(__dirname, '../example/package.json');
   scriptStr = `npm run ${scriptStr}`;
+  if (existsSync(examplePackage)) {
+    const { electron } = require(examplePackage).devDependencies;
+    scriptStr += ` -- --runtime electron --runtime-version ${electron}`;
+  }
   logger.info(`Will to run: ${scriptStr}`);
   await exec(scriptStr, { silent: false });
   const err = error();
