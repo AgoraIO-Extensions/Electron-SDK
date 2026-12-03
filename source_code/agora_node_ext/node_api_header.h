@@ -6,8 +6,8 @@
  */
 #pragma once
 #include "node_base.h"
+#include <cassert>
 #include <memory>
-#include <node_buffer.h>
 #include <string>
 #include <vector>
 
