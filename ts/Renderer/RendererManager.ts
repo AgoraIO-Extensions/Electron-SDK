@@ -455,9 +455,12 @@ export class RendererManager {
 
     if (checkedContext.view) {
       const renderer = this.findRenderer(checkedContext.view);
+      // enableAlphaMask decides the renderer type (<video> cannot show alpha; WebGL needs an
+      // alpha context), so a change rebuilds the view instead of only updating its context.
       if (
-        renderer?.rendererType === RendererType.WEBGL &&
-        renderer.context.enableAlphaMask !== checkedContext.enableAlphaMask
+        (renderer?.rendererType === RendererType.WEBGL ||
+          renderer?.rendererType === RendererType.VIDEOELEMENT) &&
+        !!renderer.context.enableAlphaMask !== !!checkedContext.enableAlphaMask
       ) {
         this.addOrRemoveRenderer({
           ...renderer.context,

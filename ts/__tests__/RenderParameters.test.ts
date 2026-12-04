@@ -19,6 +19,7 @@ jest.mock('../Renderer/WebGLRenderer/webgl-utils', () => ({
   createProgramFromSources: jest.fn(),
 }));
 
+import { VideoViewSetupMode } from '../Private/AgoraBase';
 import { VideoSourceType } from '../Private/AgoraMediaBase';
 
 const VideoSourceRemote = VideoSourceType.VideoSourceRemote;
@@ -305,5 +306,58 @@ describe('renderer selection by the switch only (S2-01)', () => {
     create({ sourceType: VideoSourceCamera, uid: 0 });
     create({ sourceType: VideoSourceRemote, uid: 2 });
     expect(read.mock.calls).toEqual([[ENABLE_VIDEO_ELEMENT]]);
+  });
+
+  describe('enableAlphaMask change on an existing view (S6-03)', () => {
+    const view = {} as Element;
+    const managerWith = (
+      rendererType: RendererType,
+      enableAlphaMask: boolean
+    ) => {
+      const manager = new RendererManager();
+      const renderer = {
+        rendererType,
+        context: {
+          sourceType: VideoSourceCamera,
+          uid: 0,
+          view,
+          enableAlphaMask,
+        },
+      };
+      jest.spyOn(manager, 'findRenderer').mockReturnValue(renderer);
+      const replace = jest
+        .spyOn(manager, 'addOrRemoveRenderer')
+        .mockReturnValue(undefined);
+      return { manager, replace };
+    };
+
+    test.each([
+      // [current renderer, alpha before, alpha after, rebuilt]
+      [RendererType.VIDEOELEMENT, false, true, true],
+      [RendererType.WEBGL, true, false, true],
+      [RendererType.WEBGL, false, true, true],
+      [RendererType.VIDEOELEMENT, false, false, false],
+      [RendererType.WEBGL, true, true, false],
+    ])(
+      '%p alpha %p -> %p: rebuilt %p',
+      (rendererType, before, after, rebuilt) => {
+        const { manager, replace } = managerWith(rendererType, before);
+        manager.setRendererContext({
+          sourceType: VideoSourceCamera,
+          view,
+          enableAlphaMask: after,
+        });
+        if (rebuilt) {
+          expect(replace).toHaveBeenCalledTimes(1);
+          expect(replace.mock.calls[0]![0]).toMatchObject({
+            view,
+            enableAlphaMask: after,
+            setupMode: VideoViewSetupMode.VideoViewSetupReplace,
+          });
+        } else {
+          expect(replace).not.toHaveBeenCalled();
+        }
+      }
+    );
   });
 });
