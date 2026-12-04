@@ -30,6 +30,7 @@ import StreamMessage from './StreamMessage/StreamMessage';
 import TakeSnapshot from './TakeSnapshot/TakeSnapshot';
 import VideoEffect from './VideoEffect/VideoEffect';
 import VideoEncoderConfiguration from './VideoEncoderConfiguration/VideoEncoderConfiguration';
+import VideoRenderer from './VideoRenderer/VideoRenderer';
 import VirtualBackground from './VirtualBackground/VirtualBackground';
 import VoiceChanger from './VoiceChanger/VoiceChanger';
 
@@ -159,6 +160,10 @@ const Advanced = {
     {
       name: 'VideoEncoderConfiguration',
       component: VideoEncoderConfiguration,
+    },
+    {
+      name: 'VideoRenderer',
+      component: VideoRenderer,
     },
     {
       name: 'VirtualBackground',
