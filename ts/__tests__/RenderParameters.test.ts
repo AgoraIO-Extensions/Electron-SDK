@@ -3,6 +3,8 @@
 //   the switch from the SDK (getParameters, bool) the first time it needs it and keeps the value
 //   until release; a failed read uses the default. The renderer is chosen by the switch only.
 import createAgoraRtcEngine from '../AgoraSdk';
+import { VideoViewSetupMode } from '../Private/AgoraBase';
+import { VideoSourceType } from '../Private/AgoraMediaBase';
 import { AgoraElectronBridge } from '../Private/internal/IrisApiEngine';
 import { RtcEngineExInternal } from '../Private/internal/RtcEngineExInternal';
 import {
@@ -18,9 +20,6 @@ import * as Utils from '../Utils';
 jest.mock('../Renderer/WebGLRenderer/webgl-utils', () => ({
   createProgramFromSources: jest.fn(),
 }));
-
-import { VideoViewSetupMode } from '../Private/AgoraBase';
-import { VideoSourceType } from '../Private/AgoraMediaBase';
 
 const VideoSourceRemote = VideoSourceType.VideoSourceRemote;
 const VideoSourceCamera = VideoSourceType.VideoSourceCameraPrimary; // local
