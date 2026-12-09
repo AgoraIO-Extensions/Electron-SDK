@@ -1,11 +1,11 @@
 ﻿import { createCheckers } from 'ts-interface-checker';
 
 import { AgoraElectronBridge } from '../../Private/internal/IrisApiEngine';
-import { NativeParameterResult, NativeParameterType } from '../../Types';
 import {
   resetRenderParameters,
   setRenderParameterReader,
 } from '../../Renderer/RenderParameters';
+import { NativeParameterResult, NativeParameterType } from '../../Types';
 import { AgoraEnv, logDebug, logError, parseIntPtr2Number } from '../../Utils';
 let RendererManager: any;
 let CapabilityManager: any;
