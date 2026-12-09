@@ -18,7 +18,6 @@ import {
   ChannelMediaRelayError,
   ChannelMediaRelayState,
   ChannelProfileType,
-  ChannelType,
   ClientRoleChangeFailedReason,
   ClientRoleOptions,
   ClientRoleType,
@@ -1311,10 +1310,6 @@ export class ChannelMediaOptions {
    * Preferred transmission path type. See MultipathType. When using this parameter, make sure enableMultipath is set to true.
    */
   preferMultipathType?: MultipathType;
-  /**
-   * @ignore
-   */
-  channelType?: ChannelType;
 }
 
 /**
