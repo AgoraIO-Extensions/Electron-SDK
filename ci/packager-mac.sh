@@ -19,6 +19,9 @@ packExample() {
 
   yarn config set registry https://registry.npmmirror.com
 
+  # Use the same Electron runtime mirror already configured for Windows CI.
+  export ELECTRON_MIRROR=https://npmmirror.com/mirrors/electron/
+
   if [ "$3" -eq 1 ]; then
     yarn config set agora-electron-sdk-pre-built 0
   else
