@@ -1,10 +1,40 @@
+$ErrorActionPreference = "Stop"
+
+# nvm's Program Files symlink can break ref-napi's node-gyp-build command.
+# Invoke Yarn with the real Node executable and keep native child processes on it.
+$nodeExecutable = (& node -p "require('fs').realpathSync(process.execPath)")
+if ($LASTEXITCODE -ne 0 -or [String]::IsNullOrWhiteSpace($nodeExecutable)) {
+  throw "Cannot resolve the real Node executable for Demo packaging."
+}
+$nodeExecutable = $nodeExecutable.Trim()
+$nodeDirectory = Split-Path -Parent $nodeExecutable
+$env:PATH = "$nodeDirectory;$env:PATH"
+$env:npm_node_execpath = $nodeExecutable
+
+$yarnCommandDirectory = Split-Path -Parent (Get-Command yarn.cmd -ErrorAction Stop).Source
+$yarnScript = @(
+  (Join-Path $nodeDirectory "node_modules/yarn/bin/yarn.js"),
+  (Join-Path $yarnCommandDirectory "node_modules/yarn/bin/yarn.js"),
+  (Join-Path $yarnCommandDirectory "../lib/cli.js")
+) | Where-Object { Test-Path -LiteralPath $_ -PathType Leaf } | Select-Object -First 1
+if (-not $yarnScript) {
+  throw "Cannot locate the installed Yarn CLI for Demo packaging."
+}
+
+function Invoke-Yarn {
+  & $script:nodeExecutable $script:yarnScript @args
+  if ($LASTEXITCODE -ne 0) {
+    throw "Yarn failed with exit code $LASTEXITCODE`: $($args -join ' ')"
+  }
+}
+
 $chooseExampleType=$args[0]
 $example_sdk_mode=$args[1]
 $electronVersion=$args[2]
 $outterZipName="electronDemo.zip"
 
 pushd example
-yarn config set registry https://registry.npmmirror.com
+Invoke-Yarn config set registry https://registry.npmmirror.com
 
 function ChooseArch($type)
 {
@@ -24,7 +54,7 @@ function ChooseArch($type)
 if ($electronVersion -eq "switchEnv") {
     write-host("switchEnv")
     ChooseArch -type $chooseExampleType
-    yarn install
+    Invoke-Yarn install
     popd
     return
 }
@@ -33,10 +63,10 @@ function DistByArch($type)
 {
   if ($type -eq "ia32") {
     write-host("distByArch x32")
-    yarn dist:win32
+    Invoke-Yarn dist:win32
   } elseif ($type -eq "x64") {
     write-host("distByArch x64")
-    yarn dist:win64
+    Invoke-Yarn dist:win64
   } else {
     write-host("not set arch type")
   }
@@ -53,19 +83,19 @@ function Package($archNum,$electronVersion,$example_sdk_mode){
   ChooseArch -type $archNum
 
   if ($example_sdk_mode -eq 1) {
-    yarn config set agora-electron-sdk-pre-built 0
+    Invoke-Yarn config set agora-electron-sdk-pre-built 0
   } else {
     npm config delete agora_electron_sdk_pre_built
-    yarn config delete agora-electron-sdk-pre-built
+    Invoke-Yarn config delete agora-electron-sdk-pre-built
   }
 
   if ([String]::IsNullOrEmpty($electronVersion))
   {
     Write-Host "安装example 依赖"
-    yarn install
+    Invoke-Yarn install
   } else {
     Write-Host "选择了 electron_version:$electronVersion"
-    yarn add --dev electron@$electronVersion
+    Invoke-Yarn add --dev electron@$electronVersion
   }
 
   if ($example_sdk_mode -eq 1) {
