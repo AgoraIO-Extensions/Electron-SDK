@@ -1,6 +1,6 @@
 {
   "name": "agora-electron-sdk",
-  "version": "4.5.3-build.137-rc.2",
+  "version": "4.5.3-build.137-rc.3",
   "description": "agora-electron-sdk",
   "main": "js/AgoraSdk",
   "types": "types/AgoraSdk.d.ts",
@@ -82,7 +82,7 @@
     "eslint-plugin-jest": "^26.9.0",
     "eslint-plugin-prettier": "^4.0.0",
     "eslint-plugin-react": "^7.30.1",
-    "eslint-plugin-react-hooks": "^4.6.0",
+    "eslint-plugin-react-hooks": "^7.30.1",
     "gulp-zip": "^5.1.0",
     "jest": "^28.1.1",
     "patch-package": "^6.5.0",
