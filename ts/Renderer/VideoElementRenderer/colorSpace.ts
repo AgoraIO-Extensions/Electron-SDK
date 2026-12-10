@@ -31,13 +31,20 @@ const MATRIX: { [k: number]: string } = {
   [MatrixID.MatrixidBt2020Ncl]: 'bt2020-ncl',
 };
 
+const REC709_LIMITED = {
+  primaries: 'bt709',
+  transfer: 'bt709',
+  matrix: 'bt709',
+  fullRange: false,
+};
+
 /**
  * The color space of an SDK frame as a VideoColorSpaceInit, field by field as the SDK reports it.
- * Fields the SDK leaves unspecified are omitted (Chromium then applies its own defaults).
+ * An incomplete color space is treated as BT.709 limited.
  * @ignore
  */
 export function toVideoColorSpaceInit(cs?: ColorSpace): any {
-  if (!cs) return undefined;
+  if (!cs) return { ...REC709_LIMITED };
   const init: any = {};
   if (cs.primaries !== undefined && PRIMARIES[cs.primaries]) {
     init.primaries = PRIMARIES[cs.primaries];
@@ -50,5 +57,6 @@ export function toVideoColorSpaceInit(cs?: ColorSpace): any {
   }
   if (cs.range === RangeID.RangeidFull) init.fullRange = true;
   if (cs.range === RangeID.RangeidLimited) init.fullRange = false;
+  if (Object.keys(init).length < 4) return { ...REC709_LIMITED };
   return init;
 }
