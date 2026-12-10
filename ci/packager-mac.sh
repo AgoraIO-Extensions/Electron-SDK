@@ -14,7 +14,8 @@ packExample() {
   rm $outterZipName || true
   pushd $1
   echo 当前工作路径:$(pwd)
-  rm -rf node_modules dist yarn.lock || true
+  # Keep the committed lockfile so Node 16 does not resolve newer incompatible dependencies.
+  rm -rf node_modules dist || true
 
   yarn config set registry https://registry.npmmirror.com
 

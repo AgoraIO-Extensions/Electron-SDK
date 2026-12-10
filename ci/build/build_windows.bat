@@ -124,6 +124,7 @@ if %example_sdk_mode% == 1 (
 if %isBuildDemo% == true (
   echo isBuildDemo: %isBuildDemo%
   call powershell.exe -executionpolicy remotesigned -File ci\packager-win.ps1 %arch% %example_sdk_mode% %example_electron_version%
+  if errorlevel 1 exit /b 1
   @REM electronDemo.zip
   @REM 执行上传到artifactory
   echo 执行上传electronDemo.zip到artifactory
