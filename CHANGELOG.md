@@ -1,5 +1,20 @@
 
 
+## [4.5.3-build.137-rc.2](https://github.com/AgoraIO-Extensions/Electron-SDK/compare/v4.5.3-build.137-rc.1...v4.5.3-build.137-rc.2) (2026-12-10)
+
+
+### Bug Fixes
+
+* **CSD-80880:** rebuild an existing <video> view when enableAlphaMask changes so it falls back to WebGL ([e9621fd](https://github.com/AgoraIO-Extensions/Electron-SDK/commit/e9621fd5732f78ba23d7ded3a83391d4eac3851e))
+* **CSD-80880:** satisfy lint for the <video> renderer ([d61054f](https://github.com/AgoraIO-Extensions/Electron-SDK/commit/d61054fa5b871746dfe5de2d928b423eed3f0a6e))
+* **CSD-80880:** treat an incomplete color space as BT.709 limited in the <video> renderer ([1f05a3d](https://github.com/AgoraIO-Extensions/Electron-SDK/commit/1f05a3d73a8d73b32773ce42db48341d4a2cf4cc))
+
+
+### Features
+
+* **CSD-80880:** render video into a <video> element (electron.video.render.enable_video_element) ([9d5b88c](https://github.com/AgoraIO-Extensions/Electron-SDK/commit/9d5b88c119f23a048202e5f36a42676099963ae2))
+* **NMS-32110:** add internal getParameters to read native SDK parameters ([01e7818](https://github.com/AgoraIO-Extensions/Electron-SDK/commit/01e7818606dd052eca3e180ace6388279f771a7c))
+
 ## [4.5.3-build.137-rc.1](https://github.com/AgoraIO-Extensions/Electron-SDK/compare/v4.5.3-build.133-rc.2...v4.5.3-build.137-rc.1) (2026-11-30)
 
 ## [4.5.3-build.133-rc.2](https://github.com/AgoraIO-Extensions/Electron-SDK/compare/v4.5.3-build.133-rc.1...v4.5.3-build.133-rc.2) (2026-10-28)
