@@ -21,6 +21,9 @@ packExample() {
 
   # Use the same Electron runtime mirror already configured for Windows CI.
   export ELECTRON_MIRROR=https://npmmirror.com/mirrors/electron/
+  # Nested npm scripts also pass npm config to the Electron downloader.
+  export npm_config_electron_mirror="$ELECTRON_MIRROR"
+  export NPM_CONFIG_ELECTRON_MIRROR="$ELECTRON_MIRROR"
 
   if [ "$3" -eq 1 ]; then
     yarn config set agora-electron-sdk-pre-built 0
@@ -43,10 +46,20 @@ packExample() {
   fi
 
   export USE_HARD_LINKS=false
-  # Explicit builder config takes precedence over inherited npm mirror settings.
+  # Keep builder options consistent with the npm lifecycle environment.
   yarn dist:mac --config.electronDownload.mirror="$ELECTRON_MIRROR"
 
-  cp -f dist/Agora-Electron-API-Example-*.zip ../${outterZipName}
+  set -- dist/Agora-Electron-API-Example-*.zip
+  if [ ! -f "$1" ]; then
+    echo "No packaged Demo archives found" >&2
+    return 1
+  fi
+  if [ "$#" -eq 1 ]; then
+    cp -f "$1" "../${outterZipName}"
+  else
+    # Keep both architecture-specific archives in the single CI output file.
+    zip -0 -j "../${outterZipName}" "$@"
+  fi
   popd
 }
 
