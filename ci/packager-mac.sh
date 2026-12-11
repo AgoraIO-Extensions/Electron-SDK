@@ -43,7 +43,8 @@ packExample() {
   fi
 
   export USE_HARD_LINKS=false
-  yarn dist:mac
+  # Explicit builder config takes precedence over inherited npm mirror settings.
+  yarn dist:mac --config.electronDownload.mirror="$ELECTRON_MIRROR"
 
   cp -f dist/Agora-Electron-API-Example-*.zip ../${outterZipName}
   popd
