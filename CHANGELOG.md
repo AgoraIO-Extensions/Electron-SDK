@@ -1,5 +1,14 @@
 
 
+## [4.5.3-build.137-rc.3](https://github.com/AgoraIO-Extensions/Electron-SDK/compare/v4.5.3-build.137-rc.2...v4.5.3-build.137-rc.3) (2026-12-11)
+
+
+### Bug Fixes
+
+* **ci:** repair macOS and Windows Demo packaging for ASS-3157 ([#1508](https://github.com/AgoraIO-Extensions/Electron-SDK/issues/1508)) ([003b13b](https://github.com/AgoraIO-Extensions/Electron-SDK/commit/003b13ba20dba8ef9ba15f02f50218a4e6c014c8))
+* override inherited Electron builder mirror for ASS-3157 ([#1511](https://github.com/AgoraIO-Extensions/Electron-SDK/issues/1511)) ([cfcb4a7](https://github.com/AgoraIO-Extensions/Electron-SDK/commit/cfcb4a797d0ad1276359d471abed89a504c952f7))
+* use Electron runtime mirror for ASS-3157 macOS Demo builds ([#1510](https://github.com/AgoraIO-Extensions/Electron-SDK/issues/1510)) ([859bfb6](https://github.com/AgoraIO-Extensions/Electron-SDK/commit/859bfb65fb68f89510d62f94b5cf5734d1e3750a))
+
 ## [4.5.3-build.137-rc.2](https://github.com/AgoraIO-Extensions/Electron-SDK/compare/v4.5.3-build.137-rc.1...v4.5.3-build.137-rc.2) (2026-12-10)
 
 
