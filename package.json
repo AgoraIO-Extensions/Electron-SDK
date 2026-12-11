@@ -161,9 +161,9 @@
     "pify": "^4.0.1"
   },
   "agora_electron": {
-    "iris_sdk_win": "https://download.agora.io/sdk/release/iris_4.5.3.10-build.2_DCG_Windows_Video_Standalone_20261127_0714_311111.zip",
-    "iris_sdk_mac": "https://download.agora.io/sdk/release/iris_4.5.3.10-build.2_DCG_Mac_Video_Standalone_20261127_0714_321021.zip",
-    "native_sdk_win": "https://download.agora.io/sdk/release/Agora_Native_SDK_for_Windows_rel.v4.5.3.10_34048_FULL_20261125_1922_1405242.zip",
-    "native_sdk_mac": "https://download.agora.io/sdk/release/Agora_Native_SDK_for_Mac_rel.v4.5.3.10_29496_FULL_20261125_2000_1405288.zip"
+    "iris_sdk_win": "https://download.agora.io/sdk/release/iris_4.5.3.12_DCG_Windows_Video_Standalone_20261211_0733_311120.zip",
+    "iris_sdk_mac": "https://download.agora.io/sdk/release/iris_4.5.3.12_DCG_Mac_Video_Standalone_20261211_0733_321030.zip",
+    "native_sdk_win": "https://download.agora.io/sdk/release/Agora_Native_SDK_for_Windows_rel.v4.5.3.12_34171_FULL_20261209_1954_1426225.zip",
+    "native_sdk_mac": "https://download.agora.io/sdk/release/Agora_Native_SDK_for_Mac_rel.v4.5.3.12_29639_FULL_20261209_1954_1426226.zip"
   }
 }

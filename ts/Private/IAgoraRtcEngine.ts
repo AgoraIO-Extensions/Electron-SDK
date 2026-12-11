@@ -250,6 +250,28 @@ export enum AudioMixingReasonType {
 /**
  * @ignore
  */
+export enum AudioEffectState {
+  /**
+   * @ignore
+   */
+  AudioEffectStatePlaying = 810,
+  /**
+   * @ignore
+   */
+  AudioEffectStatePaused = 811,
+  /**
+   * @ignore
+   */
+  AudioEffectStateStopped = 813,
+  /**
+   * @ignore
+   */
+  AudioEffectStateFailed = 814,
+}
+
+/**
+ * @ignore
+ */
 export enum InjectStreamStatus {
   /**
    * @ignore
@@ -1613,6 +1635,11 @@ export interface IRtcEngineEventHandler {
    * @param soundId The ID of the specified audio effect. Each audio effect has a unique ID.
    */
   onAudioEffectFinished?(soundId: number): void;
+
+  /**
+   * @ignore
+   */
+  onAudioEffectStateChanged?(soundId: number, state: AudioEffectState): void;
 
   /**
    * Video device state change callback.

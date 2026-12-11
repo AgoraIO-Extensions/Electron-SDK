@@ -18,6 +18,7 @@ export const IRtcEngineEventHandler = t.iface([], {
   "onAudioMixingPositionChanged": t.opt(t.func("void", t.param("position", "number"))),
   "onAudioMixingFinished": t.opt(t.func("void")),
   "onAudioEffectFinished": t.opt(t.func("void", t.param("soundId", "number"))),
+  "onAudioEffectStateChanged": t.opt(t.func("void", t.param("soundId", "number"), t.param("state", "AudioEffectState"))),
   "onVideoDeviceStateChanged": t.opt(t.func("void", t.param("deviceId", "string"), t.param("deviceType", "MediaDeviceType"), t.param("deviceState", "MediaDeviceStateType"))),
   "onNetworkQuality": t.opt(t.func("void", t.param("connection", "RtcConnection"), t.param("remoteUid", "number"), t.param("txQuality", "QualityType"), t.param("rxQuality", "QualityType"))),
   "onIntraRequestReceived": t.opt(t.func("void", t.param("connection", "RtcConnection"))),

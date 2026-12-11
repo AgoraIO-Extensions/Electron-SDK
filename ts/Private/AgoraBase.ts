@@ -2606,6 +2606,10 @@ export enum LocalVideoStreamReason {
    * 30: The display being captured is disconnected. When receiving this state, prompt the user that screen sharing is paused and restart screen sharing.
    */
   LocalVideoStreamReasonScreenCaptureDisplayDisconnected = 30,
+  /**
+   * @ignore
+   */
+  LocalVideoStreamReasonScreenCaptureAlphaNotSupported = 35,
 }
 
 /**
@@ -4861,6 +4865,10 @@ export class ScreenCaptureParameters {
    * When sharing a partial region of a window or screen, if this parameter is set to true, the SDK highlights the entire window or screen. Whether to highlight the shared window or screen: true : Highlight. false : (Default) Do not highlight.
    */
   enableHighLight?: boolean;
+  /**
+   * @ignore
+   */
+  enableAlpha?: boolean;
 }
 
 /**
