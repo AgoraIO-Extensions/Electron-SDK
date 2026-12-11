@@ -222,6 +222,12 @@ export function processIRtcEngineEventHandler(
       }
       break;
 
+    case 'onAudioEffectStateChanged':
+      if (handler.onAudioEffectStateChanged !== undefined) {
+        handler.onAudioEffectStateChanged(jsonParams.soundId, jsonParams.state);
+      }
+      break;
+
     case 'onVideoDeviceStateChanged':
       if (handler.onVideoDeviceStateChanged !== undefined) {
         handler.onVideoDeviceStateChanged(
