@@ -1,5 +1,7 @@
 
 
+## [4.5.3-build.12](https://github.com/AgoraIO-Extensions/Electron-SDK/compare/v4.5.3-build.10-rc.1...v4.5.3-build.12) (2026-12-11)
+
 ## [4.5.3-build.10-rc.1](https://github.com/AgoraIO-Extensions/Electron-SDK/compare/v4.5.3-build.9-rc.1...v4.5.3-build.10-rc.1) (2026-11-30)
 
 ## [4.5.3-build.9-rc.1](https://github.com/AgoraIO-Extensions/Electron-SDK/compare/v4.5.3-build.8-rc.1...v4.5.3-build.9-rc.1) (2026-11-18)
