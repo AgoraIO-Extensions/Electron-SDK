@@ -8,7 +8,9 @@ import {
 
 // CSD-81104: RDT / media control data is binary. It must not go through the
 // JSON (0x00 truncates it, invalid UTF-8 crashes iris), but through buffers.
-const payload = new Uint8Array([0xa5, 0x00, 0x80, 0xff, 0xc3, 0x28, 0x00, 0x7f]);
+const payload = new Uint8Array([
+  0xa5, 0x00, 0x80, 0xff, 0xc3, 0x28, 0x00, 0x7f,
+]);
 const connection = { channelId: 'ch', localUid: 1 };
 
 let callApi: jest.SpyInstance;
@@ -32,7 +34,12 @@ test.each([
     'sendRdtMessage',
     'RtcEngine_sendRdtMessage_ea5e5d7',
     (e: any) =>
-      e.sendRdtMessage(123, RdtStreamType.RdtStreamData, payload, payload.length),
+      e.sendRdtMessage(
+        123,
+        RdtStreamType.RdtStreamData,
+        payload,
+        payload.length
+      ),
   ],
   [
     'sendMediaControlMessage',
