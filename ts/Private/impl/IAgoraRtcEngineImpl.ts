@@ -69,7 +69,10 @@ import {
 import {
   ContentInspectConfig,
   IAudioSpectrumObserver,
+  IMetadataObserver,
   MediaSourceType,
+  Metadata,
+  MetadataType,
   RawAudioFrameOpModeType,
   RenderModeType,
   SnapshotConfig,
@@ -92,15 +95,12 @@ import {
   DirectCdnStreamingMediaOptions,
   FeatureType,
   IDirectCdnStreamingEventHandler,
-  IMetadataObserver,
   IRtcEngine,
   IRtcEngineEventHandler,
   IVideoDeviceManager,
   IVideoEffectObject,
   ImageTrackOptions,
   LeaveChannelOptions,
-  Metadata,
-  MetadataType,
   PriorityType,
   RtcEngineContext,
   SDKBuildInfo,
@@ -1357,20 +1357,6 @@ export class IVideoEffectObjectImpl implements IVideoEffectObject {
     key: string
   ): string {
     return 'VideoEffectObject_getVideoEffectBoolParam_ccad422';
-  }
-}
-
-export function processIMetadataObserver(
-  handler: IMetadataObserver,
-  event: string,
-  jsonParams: any
-) {
-  switch (event) {
-    case 'onMetadataReceived':
-      if (handler.onMetadataReceived !== undefined) {
-        handler.onMetadataReceived(jsonParams.metadata);
-      }
-      break;
   }
 }
 
@@ -6341,7 +6327,7 @@ export class IRtcEngineImpl implements IRtcEngine {
   sendRdtMessage(
     uid: number,
     type: RdtStreamType,
-    data: string,
+    data: Uint8Array,
     length: number
   ): number {
     const apiType = this.getApiTypeFromSendRdtMessage(uid, type, data, length);
@@ -6354,7 +6340,6 @@ export class IRtcEngineImpl implements IRtcEngine {
         return {
           uid: uid,
           type: type,
-          data: data,
           length: length,
         };
       },
@@ -6366,13 +6351,17 @@ export class IRtcEngineImpl implements IRtcEngine {
   protected getApiTypeFromSendRdtMessage(
     uid: number,
     type: RdtStreamType,
-    data: string,
+    data: Uint8Array,
     length: number
   ): string {
     return 'RtcEngine_sendRdtMessage_ea5e5d7';
   }
 
-  sendMediaControlMessage(uid: number, data: string, length: number): number {
+  sendMediaControlMessage(
+    uid: number,
+    data: Uint8Array,
+    length: number
+  ): number {
     const apiType = this.getApiTypeFromSendMediaControlMessage(
       uid,
       data,
@@ -6385,7 +6374,6 @@ export class IRtcEngineImpl implements IRtcEngine {
       toJSON: () => {
         return {
           uid: uid,
-          data: data,
           length: length,
         };
       },
@@ -6396,7 +6384,7 @@ export class IRtcEngineImpl implements IRtcEngine {
 
   protected getApiTypeFromSendMediaControlMessage(
     uid: number,
-    data: string,
+    data: Uint8Array,
     length: number
   ): string {
     return 'RtcEngine_sendMediaControlMessage_77edd82';
