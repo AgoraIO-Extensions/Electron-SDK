@@ -20,7 +20,8 @@ runs:
     - name: Set up Python
       uses: actions/setup-python@v4
       with:
-        python-version: 3.11.5
+        # ubuntu-latest is 26.04 now and has no 3.11.5 build; use any cached 3.x.
+        python-version: "3.x"
 
     - name: Install dependencies
       if: ${{ inputs.skip_install == 'false' }}
