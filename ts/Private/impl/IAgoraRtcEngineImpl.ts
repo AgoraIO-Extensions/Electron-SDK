@@ -6341,7 +6341,7 @@ export class IRtcEngineImpl implements IRtcEngine {
   sendRdtMessage(
     uid: number,
     type: RdtStreamType,
-    data: string,
+    data: Uint8Array,
     length: number
   ): number {
     const apiType = this.getApiTypeFromSendRdtMessage(uid, type, data, length);
@@ -6354,7 +6354,6 @@ export class IRtcEngineImpl implements IRtcEngine {
         return {
           uid: uid,
           type: type,
-          data: data,
           length: length,
         };
       },
@@ -6366,13 +6365,17 @@ export class IRtcEngineImpl implements IRtcEngine {
   protected getApiTypeFromSendRdtMessage(
     uid: number,
     type: RdtStreamType,
-    data: string,
+    data: Uint8Array,
     length: number
   ): string {
     return 'RtcEngine_sendRdtMessage_ea5e5d7';
   }
 
-  sendMediaControlMessage(uid: number, data: string, length: number): number {
+  sendMediaControlMessage(
+    uid: number,
+    data: Uint8Array,
+    length: number
+  ): number {
     const apiType = this.getApiTypeFromSendMediaControlMessage(
       uid,
       data,
@@ -6385,7 +6388,6 @@ export class IRtcEngineImpl implements IRtcEngine {
       toJSON: () => {
         return {
           uid: uid,
-          data: data,
           length: length,
         };
       },
@@ -6396,7 +6398,7 @@ export class IRtcEngineImpl implements IRtcEngine {
 
   protected getApiTypeFromSendMediaControlMessage(
     uid: number,
-    data: string,
+    data: Uint8Array,
     length: number
   ): string {
     return 'RtcEngine_sendMediaControlMessage_77edd82';
