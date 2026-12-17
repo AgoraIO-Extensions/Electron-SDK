@@ -8,7 +8,9 @@ import {
 
 // CSD-81104: RDT / media control data is binary. It must not go through the
 // JSON (0x00 truncates it, invalid UTF-8 crashes iris), but through buffers.
-const payload = new Uint8Array([0xa5, 0x00, 0x80, 0xff, 0xc3, 0x28, 0x00, 0x7f]);
+const payload = new Uint8Array([
+  0xa5, 0x00, 0x80, 0xff, 0xc3, 0x28, 0x00, 0x7f,
+]);
 const connection = { channelId: 'ch', localUid: 1 };
 
 let callApi: jest.SpyInstance;
@@ -32,7 +34,12 @@ test.each([
     'sendRdtMessage',
     'RtcEngine_sendRdtMessage_ea5e5d7',
     (e: any) =>
-      e.sendRdtMessage(123, RdtStreamType.RdtStreamData, payload, payload.length),
+      e.sendRdtMessage(
+        123,
+        RdtStreamType.RdtStreamData,
+        payload,
+        payload.length
+      ),
   ],
   [
     'sendMediaControlMessage',
@@ -57,6 +64,13 @@ test.each([
     (e: any) =>
       e.sendMediaControlMessageEx(123, payload, payload.length, connection),
   ],
+  // RtcEngineEx_* calls used to skip the buffer switch, so
+  // sendStreamMessageEx never passed its data either.
+  [
+    'sendStreamMessageEx',
+    'RtcEngineEx_sendStreamMessageEx_0c34857',
+    (e: any) => e.sendStreamMessageEx(1, payload, payload.length, connection),
+  ],
 ])('%s passes data in buffers', (_name, apiType, send) => {
   send(createAgoraRtcEngine());
   const { funcName, params, buffers, bufferCount } = lastCall();
@@ -73,7 +87,8 @@ test('onRdtMessage receives data from buffers', () => {
   engine.addListener('onRdtMessage', callback);
   emitEvent(
     'onRdtMessage',
-    EVENT_PROCESSORS.IRtcEngineEventHandler,
+    // emitEvent clears preprocess after one call; pass a copy like handleEvent
+    { ...EVENT_PROCESSORS.IRtcEngineEventHandler },
     {
       connection,
       userId: 123,
@@ -98,7 +113,8 @@ test('onMediaControlMessage receives data from buffers', () => {
   engine.addListener('onMediaControlMessage', callback);
   emitEvent(
     'onMediaControlMessage',
-    EVENT_PROCESSORS.IRtcEngineEventHandler,
+    // emitEvent clears preprocess after one call; pass a copy like handleEvent
+    { ...EVENT_PROCESSORS.IRtcEngineEventHandler },
     { connection, userId: 123, data: 140000000000, length: payload.length },
     [payload]
   );
