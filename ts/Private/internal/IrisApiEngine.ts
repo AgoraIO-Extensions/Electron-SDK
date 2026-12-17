@@ -447,6 +447,8 @@ export const EVENT_PROCESSORS: EventProcessors = {
       switch (event) {
         case 'onStreamMessage':
         case 'onStreamMessageEx':
+        case 'onRdtMessage':
+        case 'onMediaControlMessage':
           data.data = buffers[0];
           break;
         case 'onLocalVideoStats':
@@ -651,6 +653,10 @@ export function callIrisApi(funcName: string, params: any): any {
           break;
         case 'RtcEngine_sendStreamMessage_8715a45':
         case 'RtcEngineEx_sendStreamMessageEx_0c34857':
+        case 'RtcEngine_sendRdtMessage_ea5e5d7':
+        case 'RtcEngineEx_sendRdtMessageEx_3a2998e':
+        case 'RtcEngine_sendMediaControlMessage_77edd82':
+        case 'RtcEngineEx_sendMediaControlMessageEx_907822a':
           // data
           buffers.push(params.data);
           break;
