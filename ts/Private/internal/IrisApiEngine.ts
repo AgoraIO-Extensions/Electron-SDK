@@ -529,7 +529,10 @@ export function callIrisApi(funcName: string, params: any): any {
       params.toJSON = function () {
         return { ...json, nativeHandle: params.nativeHandle };
       };
-    } else if (funcName.startsWith('RtcEngine_')) {
+    } else if (
+      funcName.startsWith('RtcEngine_') ||
+      funcName.startsWith('RtcEngineEx_')
+    ) {
       switch (funcName) {
         case 'RtcEngine_initialize_0320339':
           AgoraElectronBridge.InitializeEnv();
