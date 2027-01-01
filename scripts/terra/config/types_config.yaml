@@ -2,7 +2,7 @@ parsers:
   - name: RTCParser
     package: '@agoraio-extensions/terra_shared_configs'
     args:
-      sdkVersion: 4.5.3.12
+      sdkVersion: 4.5.3.13
       definesMacros:
         - __ELECTRON__
       FixEnumConstantParser:

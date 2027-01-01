@@ -549,6 +549,10 @@ export class LocalVideoStats {
    * @ignore
    */
   simulcastDimensions?: VideoDimensions[];
+  /**
+   * @ignore
+   */
+  performanceDropFrameRate?: number;
 }
 
 /**
@@ -722,6 +726,10 @@ export class RemoteVideoStats {
    * @ignore
    */
   rxVideoBytes?: number;
+  /**
+   * @ignore
+   */
+  performanceDropFrameRate?: number;
 }
 
 /**
